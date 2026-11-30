@@ -77,7 +77,7 @@ class TestGraphRoutes:
 
     def test_workflow_with_model_references(self):
         """Test workflow validation with model references."""
-        from app.tests.test_models import TEST_DATABASE_URL, test_engine, Base, override_get_session
+        from tests.test_models import TEST_DATABASE_URL, test_engine, Base, override_get_session
         from sqlalchemy.orm import sessionmaker
         from sqlalchemy import inspect
         

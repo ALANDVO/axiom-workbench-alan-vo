@@ -22,6 +22,7 @@ def _extract_node_model_ids(workflow: GraphWorkflow) -> list:
                 try:
                     mid = uuid.UUID(mid)
                 except ValueError:
+                    # Invalid UUID format - keep as string so validation catches it as missing
                     pass
             ids.append(mid)
     return ids
@@ -34,8 +35,16 @@ async def _validate_model_ids_exist(model_ids: list, session: AsyncSession) -> l
     
     existing = []
     for mid in model_ids:
+        # Convert to UUID if it's a string; skip invalid UUIDs (they're missing models)
+        uuid_mid = mid
+        if isinstance(mid, str):
+            try:
+                uuid_mid = uuid.UUID(mid)
+            except ValueError:
+                # Invalid UUID format - model doesn't exist, skip (will be detected as missing)
+                continue
         # session.get returns the model or None
-        result = await session.get(DiffusionModel, mid)
+        result = await session.get(DiffusionModel, uuid_mid)
         if result is not None:
             existing.append(str(result.id))
     return existing
